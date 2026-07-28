@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр по ставкам налога на прибыль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f4f7fc 0%, #eef2f7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 1.5rem;
+            margin: 0;
+        }
+
+        .trainer-card {
+            max-width: 860px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px -12px rgba(0, 20, 40, 0.25), 0 8px 24px -6px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem 2.5rem 2.2rem;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .trainer-card:hover {
+            box-shadow: 0 28px 52px -16px rgba(0, 30, 60, 0.3);
+        }
+
+        h1 {
+            font-weight: 400;
+            font-size: 1.9rem;
+            letter-spacing: -0.02em;
+            color: #1d2b3a;
+            margin-bottom: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-left: 4px solid #95CAFA;
+            padding-left: 1.2rem;
+        }
+
+        .question-item {
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid #eef3f9;
+            padding-bottom: 1.8rem;
+        }
+
+        .question-item:last-of-type {
+            border-bottom: none;
+            margin-bottom: 1.8rem;
+            padding-bottom: 0;
+        }
+
+        .question-text {
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: #1f2b38;
+            margin-bottom: 1.2rem;
+            line-height: 1.5;
+            display: flex;
+            align-items: baseline;
+            gap: 0.3rem;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #e6eff9;
+            color: #1f3a57;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 0.1rem 0.8rem;
+            border-radius: 40px;
+            margin-right: 0.4rem;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 0.3rem;
+        }
+
+        .input-group .answer-input {
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+            font-size: 1.05rem;
+            padding: 0.6rem 1.2rem;
+            border: 2px solid #95CAFA;
+            border-radius: 60px;
+            background: white;
+            width: 120px;
+            transition: all 0.2s ease;
+            color: #1a2c3f;
+            font-weight: 450;
+            letter-spacing: 0.3px;
+            outline: none;
+            box-shadow: 0 2px 4px rgba(149, 202, 250, 0.06);
+            text-align: center;
+        }
+
+        .input-group .answer-input:focus {
+            border-color: #6aafe0;
+            box-shadow: 0 0 0 4px rgba(149, 202, 250, 0.2);
+            background: #fafdff;
+        }
+
+        .input-group .answer-input::placeholder {
+            color: transparent;
+        }
+
+        .input-group .answer-input.correct-input {
+            border-color: #2b7d4b;
+            background: #ecf9f0;
+            box-shadow: 0 0 0 2px #a3d8b4;
+        }
+
+        .input-group .answer-input.wrong-input {
+            border-color: #b13e3e;
+            background: #ffefef;
+            box-shadow: 0 0 0 2px #f5baba;
+        }
+
+        .input-group .answer-input.disabled-input {
+            opacity: 0.85;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .input-group .answer-input.correct-input.disabled-input {
+            opacity: 0.9;
+        }
+
+        .input-group .answer-input.wrong-input.disabled-input {
+            opacity: 0.9;
+        }
+
+        .input-group .percent-sign {
+            color: #5b6f84;
+            font-weight: 300;
+            font-size: 1.1rem;
+            margin-left: -0.2rem;
+        }
+
+        .btn-wrap {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.8rem 0 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-check {
+            background: white;
+            border: 2px solid #95CAFA;
+            border-radius: 60px;
+            padding: 0.8rem 3.2rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #1a3149;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: 0.25s ease;
+            box-shadow: 0 4px 8px rgba(149, 202, 250, 0.15);
+            background: #f9fcff;
+            width: fit-content;
+            min-width: 180px;
+        }
+
+        .btn-check:hover {
+            background: #e6f3ff;
+            border-color: #6faee0;
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(149, 202, 250, 0.25);
+        }
+
+        .btn-check:active {
+            transform: scale(0.97);
+        }
+
+        .btn-check.hidden {
+            display: none;
+        }
+
+        .btn-restart {
+            background: white;
+            border: 2px solid #95CAFA;
+            border-radius: 60px;
+            padding: 0.8rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #1a3149;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: 0.25s ease;
+            box-shadow: 0 4px 8px rgba(149, 202, 250, 0.12);
+            background: #f9fcff;
+            width: fit-content;
+            min-width: 160px;
+        }
+
+        .btn-restart:hover {
+            background: #e6f3ff;
+            border-color: #6faee0;
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(149, 202, 250, 0.2);
+        }
+
+        .btn-restart:active {
+            transform: scale(0.97);
+        }
+
+        .btn-restart.hidden {
+            display: none;
+        }
+
+        .feedback-bar {
+            margin-top: 1.8rem;
+            padding: 0.8rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 450;
+            text-align: center;
+            font-size: 1rem;
+            background: #f1f6fd;
+            color: #1f3a57;
+            transition: 0.2s ease;
+            border: 1px solid #dce7f3;
+            min-height: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .feedback-bar.success {
+            background: #e3f5e9;
+            border-color: #9ac9af;
+            color: #1b5436;
+        }
+
+        .feedback-bar.success .highlight {
+            font-weight: 600;
+        }
+
+        .feedback-bar.error {
+            background: #fce9e9;
+            border-color: #e7b7b7;
+            color: #8f3535;
+        }
+
+        @media (max-width: 550px) {
+            .trainer-card {
+                padding: 1.8rem 1.2rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+                padding-left: 0.8rem;
+                margin-bottom: 1.8rem;
+            }
+            .input-group {
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+            }
+            .input-group .answer-input {
+                width: 100px;
+                padding: 0.5rem 0.8rem;
+                font-size: 1rem;
+            }
+            .btn-check, .btn-restart {
+                padding: 0.7rem 1.5rem;
+                font-size: 1rem;
+                min-width: 120px;
+            }
+            .question-text {
+                font-size: 1rem;
+            }
+            .btn-wrap {
+                gap: 0.8rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-group .answer-input {
+                width: 100%;
+                max-width: 180px;
+            }
+            .btn-wrap {
+                flex-direction: column;
+                align-items: center;
+            }
+            .btn-check, .btn-restart {
+                width: 100%;
+                max-width: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="trainer-card" role="main">
+        <h1>Тренажер по ставкам налога на прибыль</h1>
+
+        <!-- Вопросы -->
+        <div id="questionsContainer">
+            <!-- 1 -->
+            <div class="question-item" data-q="0">
+                <div class="question-text">
+                    <span class="question-number">1</span>
+                    Компания получает дивиденды от ООО «Эпсилон». Доля в ООО — 60%. Какую ставку по налогу на прибыль применить?
+                </div>
+                <div class="input-group">
+                    <input type="text" id="answer0" class="answer-input" inputmode="decimal">
+                    <span class="percent-sign">%</span>
+                </div>
+            </div>
+
+            <!-- 2 -->
+            <div class="question-item" data-q="1">
+                <div class="question-text">
+                    <span class="question-number">2</span>
+                    ИТ-компания приобрела облигации федерального займа (ОФЗ). По ним начислены проценты. Какую ставку налога на прибыль применить к процентному доходу?
+                </div>
+                <div class="input-group">
+                    <input type="text" id="answer1" class="answer-input" inputmode="decimal">
+                    <span class="percent-sign">%</span>
+                </div>
+            </div>
+
+            <!-- 3 -->
+            <div class="question-item" data-q="2">
+                <div class="question-text">
+                    <span class="question-number">3</span>
+                    Российская организация получила дивиденды от иностранной компании (Кипр). Владеет акциями в размере 7%. Между Россией и Кипром действует соглашение об избежании двойного налогообложения. Какую ставку налога на прибыль применить?
+                </div>
+                <div class="input-group">
+                    <input type="text" id="answer2" class="answer-input" inputmode="decimal">
+                    <span class="percent-sign">%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Кнопки -->
+        <div class="btn-wrap">
+            <button class="btn-check" id="checkBtn">Проверить</button>
+            <button class="btn-restart hidden" id="restartBtn">Начать заново</button>
+        </div>
+        <div id="feedback" class="feedback-bar">Введите ответы в поля и нажмите «Проверить»</div>
+    </div>
+
+    <script>
+        (function() {
+            const correctAnswers = [0, 20, 13];
+
+            const feedbackEl = document.getElementById('feedback');
+            const checkBtn = document.getElementById('checkBtn');
+            const restartBtn = document.getElementById('restartBtn');
+
+            const inputs = [
+                document.getElementById('answer0'),
+                document.getElementById('answer1'),
+                document.getElementById('answer2')
+            ];
+
+            function normalizeInput(value) {
+                if (value === null || value === undefined) return NaN;
+                let cleaned = value.trim()
+                    .replace(/\s/g, '')
+                    .replace(/[^0-9.,\-]/g, '')
+                    .replace(',', '.');
+                if (cleaned === '') return NaN;
+                const num = parseFloat(cleaned);
+                return isNaN(num) ? NaN : num;
+            }
+
+            function getNumericAnswers() {
+                return inputs.map(inp => normalizeInput(inp.value));
+            }
+
+            function resetStyles() {
+                inputs.forEach(inp => {
+                    inp.classList.remove('correct-input', 'wrong-input', 'disabled-input');
+                    inp.disabled = false;
+                    inp.readOnly = false;
+                    inp.value = '';
+                });
+            }
+
+            function showRestartButton() {
+                checkBtn.classList.add('hidden');
+                restartBtn.classList.remove('hidden');
+            }
+
+            function hideRestartButton() {
+                restartBtn.classList.add('hidden');
+                checkBtn.classList.remove('hidden');
+            }
+
+            function resetAll() {
+                resetStyles();
+                hideRestartButton();
+                feedbackEl.textContent = 'Введите ответы в поля и нажмите «Проверить»';
+                feedbackEl.className = 'feedback-bar';
+                inputs[0]?.focus();
+            }
+
+            function handleCheck() {
+                inputs.forEach(inp => {
+                    inp.classList.remove('correct-input', 'wrong-input', 'disabled-input');
+                });
+
+                const rawValues = inputs.map(inp => inp.value.trim());
+                const emptyIndex = rawValues.findIndex(v => v === '');
+                if (emptyIndex !== -1) {
+                    feedbackEl.textContent = `⚠️ Заполните поле для вопроса №${emptyIndex + 1}.`;
+                    feedbackEl.className = 'feedback-bar error';
+                    inputs.forEach((inp, idx) => {
+                        if (inp.value.trim() === '') {
+                            inp.classList.add('wrong-input');
+                        }
+                    });
+                    return;
+                }
+
+                const numericAnswers = getNumericAnswers();
+                const invalidIndex = numericAnswers.findIndex(v => isNaN(v));
+                if (invalidIndex !== -1) {
+                    feedbackEl.textContent = `⚠️ В вопросе №${invalidIndex + 1} введите корректное число.`;
+                    feedbackEl.className = 'feedback-bar error';
+                    inputs.forEach((inp, idx) => {
+                        const val = normalizeInput(inp.value);
+                        if (isNaN(val)) {
+                            inp.classList.add('wrong-input');
+                        }
+                    });
+                    return;
+                }
+
+                let allCorrect = true;
+                let firstWrongIndex = -1;
+
+                inputs.forEach((inp, idx) => {
+                    const userNum = numericAnswers[idx];
+                    const correctNum = correctAnswers[idx];
+                    const isCorrect = (userNum === correctNum);
+
+                    if (isCorrect) {
+                        inp.classList.add('correct-input');
+                    } else {
+                        inp.classList.add('wrong-input');
+                        allCorrect = false;
+                        if (firstWrongIndex === -1) firstWrongIndex = idx;
+                    }
+                    inp.classList.add('disabled-input');
+                    inp.disabled = true;
+                    inp.readOnly = true;
+                });
+
+                showRestartButton();
+
+                if (allCorrect) {
+                    feedbackEl.textContent = '✅ Вы выполнили задание правильно';
+                    feedbackEl.className = 'feedback-bar success';
+                } else {
+                    feedbackEl.textContent = '❌ Вы допустили ошибку. Пройдите упражнение заново.';
+                    feedbackEl.className = 'feedback-bar error';
+                }
+            }
+
+            checkBtn.addEventListener('click', handleCheck);
+            restartBtn.addEventListener('click', resetAll);
+
+            inputs.forEach(inp => {
+                inp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (!inp.disabled) {
+                            handleCheck();
+                        }
+                    }
+                });
+            });
+
+            resetAll();
+        })();
+    </script>
+</body>
+</html>
